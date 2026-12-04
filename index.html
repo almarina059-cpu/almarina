@@ -177,6 +177,27 @@ main{padding:12px 12px calc(160px + env(safe-area-inset-bottom,0px))}
 main h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 #cbar{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
+.est{background:#fff;color:#111;border:1px solid #111;padding:16px;font-size:14px;line-height:20px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.est .et{text-align:center;font-size:32px;line-height:40px;font-weight:600;letter-spacing:.12em;margin:0 0 12px}
+.est .em{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px}
+.est .em b{display:inline-block;min-width:120px;border-bottom:1px dotted #111;font-weight:600}
+.est table{width:100%;border-collapse:collapse;margin-top:8px}
+.est th,.est td{border:1px solid #111;padding:6px 8px;vertical-align:middle}
+.est th{background:#F4EFE2;font-size:12px;line-height:16px;font-weight:600;text-align:center}
+.est td.c{text-align:center}.est td.r{text-align:right;font-variant-numeric:tabular-nums}
+.est td img{width:28px;height:28px;border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:6px}
+.est .dt{display:inline-block;vertical-align:middle}
+.est small{display:block;font-size:12px;line-height:16px;color:#444}
+.est tfoot td{font-weight:600}.est tr.gt td{font-size:16px;line-height:24px;background:#F4EFE2}
+.est .es{margin-top:8px;font-size:12px;line-height:16px;color:#444}
+.est .ef{margin-top:8px;font-size:12px;line-height:16px}
+.est .sg{display:flex;justify-content:space-between;margin-top:48px;font-size:12px;line-height:16px}
+@media(max-width:480px){.est{padding:12px;font-size:12px;line-height:16px}.est .et{font-size:24px;line-height:32px}.est th,.est td{padding:4px}.est td img{display:none}}
+.cl2{align-items:flex-end}
+.rt{display:block;flex:1 1 110px;min-width:0}.rti{display:flex;align-items:center;gap:4px}
+.kbw{flex:0 0 84px}.kbw input{height:44px;font-weight:600;font-size:16px}
+.vr{padding:12px 0;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+.est .lsn{font-size:12px;font-weight:400;color:#444;margin-right:8px}
 </style>
 </head>
 <body>
@@ -189,6 +210,7 @@ main h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0
 <main id="main"><noscript><p>This billing app needs JavaScript turned on to work.</p></noscript></main>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Details"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="html2canvas.min.js"></script>
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -196,7 +218,7 @@ main h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='amd_v1',uid=()=>Math.random().toString(36).slice(2,9);
-const DP='500 g pack:0.5, 1 kg pack:1, Loose per kg:1, Box';
+const DP='';
 const parsePacks=s=>String(s).split(',').map(x=>{const [l,k]=x.split(':');const kg=parseFloat(k);return{l:(l||'').trim(),kg:isNaN(kg)?0:kg}}).filter(p=>p.l);
 const packStr=a=>a.map(p=>p.l+(p.kg?':'+p.kg:'')).join(', ');
 const empty=()=>({shop:{addr:'',phone:'',note:'Thank you for shopping with us.'},items:[],bills:[]});
@@ -208,12 +230,13 @@ const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth(
 const money=n=>'₹'+(+n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const qf=n=>(+n).toLocaleString('en-IN',{maximumFractionDigits:3});
 const fdt=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
-const amt=l=>Math.round(l.q*l.r*100)/100,sum=ls=>Math.round(ls.reduce((a,l)=>a+amt(l),0)*100)/100;
-let me=null,sb=null,tab='bill',q='',sel=null,sp=0,cart=[],cust={n:'',p:''},rep={m:'today',from:'',to:'',sort:'rev'},bq='',bd=dkey(Date.now()),pend=null;
+const amt=l=>Math.round((l.m==='kg'?l.q*l.kg*l.r:l.q*l.r)*100)/100,sum=ls=>Math.round(ls.reduce((a,l)=>a+amt(l),0)*100)/100;
+let lab='',me=null,sb=null,tab='bill',q='',sel=null,sp=0,cart=[],cust={n:'',p:''},rep={m:'today',from:'',to:'',sort:'rev'},bq='',bd=dkey(Date.now()),pend=null;
 const TABS=[['bill','New bill'],['bills','Bills'],['rep','Reports'],['set','Setup']];
 const allowed=k=>!!me&&(me.role==='owner'||k==='bill'||k==='bills');
 const SL={bill:'new-bill',bills:'bills',rep:'reports',set:'setup'},TT={bill:'New bill',bills:'Bills',rep:'Sales reports',set:'Setup'};
 const IC={bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',bills:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',rep:'<path d="M5 20V10M12 20V4M19 20v-7"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
+const packsOf=it=>{const c=it.ctn;return c&&c.pcs>0&&c.g>0?[{l:'Carton',kg:Math.round(c.pcs*c.g)/1000,m:'kg',d:c.pcs+' pcs × '+c.g+' g'},...(it.packs||[])]:(it.packs||[])};
 const okp=p=>!!p&&/^data:image\//.test(p);
 const thumb=it=>it&&okp(it.photo)?`<img src="${it.photo}" alt="">`:'';
 const phHTML=i=>`<label class="pb"><input type="file" accept="image/*" hidden data-ph="${i.id}">${okp(i.photo)?`<img src="${i.photo}" alt="Photo of ${esc(i.name)}">`:'<span>Add photo</span>'}</label>`;
@@ -227,32 +250,44 @@ function chips(){const f=db.items.filter(i=>i.name.toLowerCase().includes(q.toLo
 $('#chips').innerHTML=f.length?f.map(i=>`<button class="vt" data-a="pick" data-id="${i.id}">${okp(i.photo)?`<img src="${i.photo}" alt="">`:`<span class="ph">${esc(i.name[0].toUpperCase())}</span>`}<span class="vn">${esc(i.name)}</span><b class="bd" hidden></b></button>`).join(''):'<div class="empty" style="grid-column:1/-1">No date found. The owner can add it in Setup.</div>';mark()}
 function mark(){const c={};cart.forEach(l=>c[l.i]=(c[l.i]||0)+(+l.q||0));$$('.vt').forEach(t=>{const n=c[t.dataset.id],b=t.querySelector('.bd');b.textContent=n?qf(n):'';b.hidden=!n;t.classList.toggle('in',!!n)})}
 function cbar(){let el=$('#cbar');if(!el){el=document.createElement('div');el.id='cbar';document.body.appendChild(el)}
-el.innerHTML=cart.length&&tab==='bill'?`<button class="cb" data-a="opencart"><span>${cart.length} ${cart.length>1?'items':'item'}</span><span class="cbt">${sum(cart)>0?money(sum(cart)):'Add rates'}</span><span>View bill</span></button>`:''}
-function paint(){cart.forEach((l,i)=>{const a=$('#am'+i);if(a)a.textContent=money(amt(l));const e=$('#qv'+i);if(e&&document.activeElement!==e)e.value=l.q;const r=document.querySelector('[data-k=r][data-i="'+i+'"]');if(r)r.classList.toggle('miss',!(+l.r>0))});const t=$('#ct');if(t)t.textContent=money(sum(cart));mark();cbar()}
-function openAdd(id){const it=db.items.find(i=>i.id===id);if(!it)return;const p=it.packs[0]||{l:'Unit',kg:0};
-const l=cart.find(x=>x.i===id&&x.p===p.l);if(l)l.q=(+l.q||0)+1;else cart.push({i:id,n:it.name,p:p.l,kg:p.kg,q:1,r:''});
+el.innerHTML=cart.length&&tab==='bill'?`<button class="cb" data-a="opencart"><span>${cart.length} ${cart.length>1?'items':'item'}</span><span class="cbt">${tot()>0?money(tot()):'Add rates'}</span><span>View bill</span></button>`:''}
+const lt=l=>l.m==='kg'?qf((+l.q||0)*(+l.kg||0))+' kg in total':'';
+const boxes=ls=>ls.reduce((a,l)=>a+(l.m==='kg'?(+l.q||0):0),0);
+const labT=(ls=cart)=>Math.round((+lab||0)*boxes(ls)*100)/100;
+const labNote=()=>{const n=boxes(cart);return n>0&&+lab>0?qf(n)+' boxes × '+money(+lab)+' = '+money(labT()):''};
+function tot(){return Math.round((sum(cart)+labT())*100)/100}
+function paint(){cart.forEach((l,i)=>{const a=$('#am'+i);if(a)a.textContent=money(amt(l));const s=$('#sm'+i);if(s)s.textContent=lt(l);const e=$('#qv'+i);if(e&&document.activeElement!==e)e.value=l.q;const r=document.querySelector('[data-k=r][data-i="'+i+'"]');if(r)r.classList.toggle('miss',!(+l.r>0))});const lb=$('#lbs');if(lb)lb.textContent=labNote();const t=$('#ct');if(t)t.textContent=money(tot());mark();cbar()}
+function openAdd(id){const it=db.items.find(i=>i.id===id);if(!it)return;const p=packsOf(it)[0]||{l:'Unit',kg:0};
+const l=cart.find(x=>x.i===id&&x.p===p.l);if(l)l.q=(+l.q||0)+1;else cart.push({i:id,n:it.name,p:p.l,kg:p.kg,m:p.m,d:p.d,q:1,r:''});
 if(navigator.vibrate)navigator.vibrate(10);mark();cbar()}
-function sheet(){modal(`<div class="sheet cart"><div class="tot"><h2 class="heading-6">Bill</h2><button class="btn ghost sm" data-a="close">Close</button></div>
-${cart.map((l,i)=>{const it=db.items.find(x=>x.id===l.i)||{packs:[]};
-return`<div class="cl"><div class="cl1"><div class="th">${okp(it.photo)?`<img src="${it.photo}" alt="">`:`<span class="ph">${esc(l.n[0].toUpperCase())}</span>`}</div><div class="ci"><p class="title-3">${esc(l.n)}</p>${it.packs.length>1?`<select class="in sm" data-k="p" data-i="${i}" aria-label="Pack">${it.packs.map((p,j)=>`<option value="${j}"${p.l===l.p?' selected':''}>${esc(p.l)}</option>`).join('')}</select>`:`<p class="body-6 mu">${esc(l.p)}</p>`}</div><button class="x" data-a="rm" data-i="${i}" aria-label="Remove ${esc(l.n)}">×</button></div>
-<div class="cl2"><div class="stp"><button data-a="qm" data-i="${i}" aria-label="Less">−</button><input id="qv${i}" class="in" data-k="q" data-i="${i}" inputmode="decimal" value="${l.q}" aria-label="Quantity"><button data-a="qp" data-i="${i}" aria-label="More">+</button></div><div class="rt"><span>₹</span><input class="in${+l.r>0?'':' miss'}" data-k="r" data-i="${i}" inputmode="decimal" value="${l.r}" placeholder="Rate" aria-label="Rate for ${esc(l.n)}"></div><b class="am" id="am${i}">${money(amt(l))}</b></div></div>`}).join('')}
-<div class="row"><div><label for="cn">Customer name</label><input id="cn" class="in" value="${esc(cust.n)}" placeholder="Optional"></div><div><label for="cp">WhatsApp number</label><input id="cp" class="in" inputmode="tel" value="${esc(cust.p)}" placeholder="10 digit number"></div></div>
-<div class="tot"><span class="title-3">Total</span><span class="heading-5" id="ct">${money(sum(cart))}</span></div><p class="err" id="ce"></p>
-<div class="btns"><button class="btn pri" data-a="sp">Save and print</button><button class="btn" data-a="sw">Save and WhatsApp</button><button class="btn ghost" data-a="ss">Save only</button></div></div>`)}
+function sheet(){const y=($('#modal .sheet')||{}).scrollTop||0;modal(`<div class="sheet cart"><div class="tot"><h2 class="heading-6">Estimate</h2><button class="btn ghost sm" data-a="close">Close</button></div>
+${cart.map((l,i)=>{const it=db.items.find(x=>x.id===l.i)||{},ps=packsOf(it),km=l.m==='kg';
+return`<div class="cl"><div class="cl1"><div class="th">${okp(it.photo)?`<img src="${it.photo}" alt="">`:`<span class="ph">${esc(l.n[0].toUpperCase())}</span>`}</div><div class="ci"><p class="title-3">${esc(l.n)}</p>${ps.length>1?`<select class="in sm" data-k="p" data-i="${i}" aria-label="Pack">${ps.map((p,j)=>`<option value="${j}"${p.l===l.p?' selected':''}>${esc(p.l)}${p.d?' ('+esc(p.d)+')':''}</option>`).join('')}</select>`:`<p class="body-6 mu">${esc(l.p)}${l.d?' ('+esc(l.d)+')':''}</p>`}</div><button class="x" data-a="rm" data-i="${i}" aria-label="Remove ${esc(l.n)}">×</button></div>
+<div class="cl2"><div><label>${km?'Boxes':'Qty'}</label><div class="stp"><button data-a="qm" data-i="${i}" aria-label="Less">−</button><input id="qv${i}" class="in" data-k="q" data-i="${i}" inputmode="decimal" value="${l.q}" aria-label="Quantity"><button data-a="qp" data-i="${i}" aria-label="More">+</button></div></div>${km?`<div class="kbw"><label>Kg per box</label><input class="in" data-k="kg" data-i="${i}" inputmode="decimal" value="${l.kg}" aria-label="Kg per box"></div>`:''}<div class="rt"><label>${km?'Rate per kg':'Rate'}</label><div class="rti"><span>₹</span><input class="in${+l.r>0?'':' miss'}" data-k="r" data-i="${i}" inputmode="decimal" value="${l.r}" placeholder="Rate" aria-label="Rate for ${esc(l.n)}"></div></div><b class="am" id="am${i}">${money(amt(l))}</b></div>${km?`<p class="body-6 mu" id="sm${i}">${lt(l)}</p>`:''}</div>`}).join('')}
+<div class="row"><div><label for="cn">Customer name (M/s.)</label><input id="cn" class="in" value="${esc(cust.n)}" placeholder="Optional"></div><div><label for="cp">WhatsApp number</label><input id="cp" class="in" inputmode="tel" value="${esc(cust.p)}" placeholder="10 digit number"></div></div>
+<div><label for="lb">Labour per box (optional)</label><input id="lb" class="in" inputmode="decimal" value="${esc(lab)}" placeholder="0"><p class="body-6 mu" id="lbs">${labNote()}</p></div>
+<div class="tot"><span class="title-3">Total</span><span class="heading-5" id="ct">${money(tot())}</span></div><p class="err" id="ce"></p>
+<div class="btns"><button class="btn pri" data-a="sp">Save and print</button><button class="btn" data-a="sw">Save and WhatsApp</button><button class="btn ghost" data-a="ss">Save only</button></div></div>`);const s=$('#modal .sheet');if(s)s.scrollTop=y}
 function saveBill(){if(!cart.length){toast('Pick at least one date first.');return null}
-const bad=cart.find(l=>!(+l.r>0)||!(+l.q>0));if(bad){const m='Enter quantity and rate for '+bad.n+'.',e=$('#ce');if(e)e.textContent=m;else toast(m);return null}
-const ls=cart.map(l=>({i:l.i,n:l.n,p:l.p,kg:l.kg,q:+l.q,r:+l.r}));
-const b={id:uid(),no:nextNo(),ts:Date.now(),cust:cust.n.trim(),phone:cust.p.trim(),lines:ls,total:sum(ls)};
-db.bills.unshift(b);push('bill',b);cart=[];cust={n:'',p:''};render();return b}
+const bad=cart.find(l=>!(+l.r>0)||!(+l.q>0)||(l.m==='kg'&&!(+l.kg>0)));if(bad){const m=(bad.m==='kg'?'Enter boxes, kg per box and rate for ':'Enter quantity and rate for ')+bad.n+'.',e=$('#ce');if(e)e.textContent=m;else toast(m);return null}
+const ls=cart.map(l=>({i:l.i,n:l.n,p:l.p,kg:+l.kg||0,q:+l.q,r:+l.r,...(l.m?{m:l.m}:{}),...(l.d?{d:l.d}:{})}));
+const lb=labT(ls),b={id:uid(),no:nextNo(),ts:Date.now(),cust:cust.n.trim(),phone:cust.p.trim(),lines:ls,lab:lb,total:Math.round((sum(ls)+lb)*100)/100};
+db.bills.unshift(b);push('bill',b);cart=[];cust={n:'',p:''};lab='';render();return b}
 /* ---------- Receipt ---------- */
-function receipt(b,tools){const L=$('.brand img').src,s=db.shop;
-return`<div class="sheet wide"><div class="bill"><div class="bh"><img src="${L}" alt="AL-MARINA DATES"><div><h2>AL-MARINA DATES</h2>${s.addr?`<p>${esc(s.addr)}</p>`:''}${s.phone?`<p>Phone ${esc(s.phone)}</p>`:''}</div><span class="tag">BILL</span></div><div class="gl"></div>
-<div class="bm"><div><span>Bill number</span><b>${esc(b.no)}</b></div><div><span>Date</span><b>${fdt(b.ts)}</b></div><div><span>Billed to</span><b>${esc(b.cust||'Walk in customer')}</b></div></div>
-<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td><div class="ri">${thumb(db.items.find(x=>x.id===l.i))}<div><b>${esc(l.n)}</b><small>${esc(l.p)}</small></div></div></td><td class="r">${qf(l.q)}</td><td class="r">${money(l.r)}</td><td class="r">${money(amt(l))}</td></tr>`).join('')}</tbody></table>
-<div class="bt"><span>Total amount</span><b>${money(b.total)}</b></div><div class="bf"><strong>${esc(s.note)}</strong>${b.lines.length} items${s.phone?' · For orders call '+esc(s.phone):''}</div></div>
-<div class="btns noprint"><button class="btn pri" data-a="rp">Print</button><button class="btn" data-a="rw" data-id="${b.id}">WhatsApp</button>${tools?`<button class="btn dg" data-a="delb" data-id="${b.id}">${pend===b.id?'Confirm delete':'Delete bill'}</button>`:''}<button class="btn ghost" data-a="close">Close</button></div></div>`}
-function waText(b){return`*AL-MARINA DATES*\nBill ${b.no}, ${fdt(b.ts)}\n${b.cust?'Customer: '+b.cust+'\n':''}\n`+b.lines.map((l,i)=>`${i+1}. ${l.n}, ${l.p}: ${qf(l.q)} × ${money(l.r)} = ${money(amt(l))}`).join('\n')+`\n\n*Total ${money(b.total)}*\n${db.shop.note}`}
-function wa(b){let n=(b.phone||'').replace(/\D/g,'');if(n.length===10)n='91'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(waText(b)),'_blank','noopener')}
+function labTxt(b){const n=boxes(b.lines);if(!(n>0)||!(b.lab>0))return'';const r=b.lab/n;return Math.abs(r*100-Math.round(r*100))<1e-6?`<span class="lsn">(${qf(n)} boxes × ${money(r)})</span>`:''}
+function est(b){const L=b.lines,cl=L.filter(l=>l.m==='kg'),tb=cl.reduce((a,l)=>a+(+l.q||0),0),tk=L.reduce((a,l)=>a+(+l.q||0)*(+l.kg||0),0);
+const row=(l,i)=>{const w=(+l.q||0)*(+l.kg||0),k=l.m==='kg';return`<tr><td class="c">${i+1}</td><td class="c">${qf(l.q)}</td><td>${thumb(db.items.find(x=>x.id===l.i))}<span class="dt"><b>${esc(l.n)}</b><small>${esc(k?(l.d||''):l.p)}</small></span></td><td class="r">${w?qf(w)+' kg':''}</td><td class="r">${money(l.r)}${k?'/kg':''}</td><td class="r">${money(amt(l))}</td></tr>`};
+return`<div class="est"><h2 class="et">ESTIMATE</h2><div class="em"><span>Bill No. <b>${esc(b.no)}</b></span><span>Dated <b>${new Date(b.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b></span></div><div class="em"><span>M/s. <b>${esc(b.cust)}</b></span></div>
+<table><thead><tr><th>S. No.</th><th>Boxes</th><th>Description of Goods</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${L.map(row).join('')}</tbody><tfoot>${b.lab?`<tr><td colspan="5" class="r">${labTxt(b)}Total Labour</td><td class="r">${money(b.lab)}</td></tr>`:''}<tr class="gt"><td colspan="5" class="r">Total</td><td class="r">${money(b.total)}</td></tr></tfoot></table>
+${tb||tk?`<p class="es">${tb?qf(tb)+' boxes':''}${tb&&tk?' · ':''}${tk?qf(tk)+' kg':''}</p>`:''}<div class="ef">E. &amp; O. E.</div><div class="sg"><span>Receiver's Signature</span><span>Signature</span></div></div>`}
+function receipt(b,tools){return`<div class="sheet wide">${est(b)}<div class="btns noprint"><button class="btn pri" data-a="rp">Print</button><button class="btn" data-a="rw" data-id="${b.id}">WhatsApp</button>${tools?`<button class="btn dg" data-a="delb" data-id="${b.id}">${pend===b.id?'Confirm delete':'Delete bill'}</button>`:''}<button class="btn ghost" data-a="close">Close</button></div></div>`}
+async function wa(b){const host=document.createElement('div');host.id='estHost';host.style.cssText='position:fixed;left:-9999px;top:0;width:820px';host.innerHTML=est(b);document.body.appendChild(host);
+try{const cv=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:'#ffffff',windowWidth:820,onclone:d=>{d.getElementById('estHost').style.left='0'}});
+const blob=await new Promise(r=>cv.toBlob(r,'image/png')),name='estimate_'+b.no.replace(/[^A-Za-z0-9]+/g,'_')+'.png',file=new File([blob],name,{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);
+let n=(b.phone||'').replace(/\D/g,'');if(n.length===10)n='91'+n;window.open('https://wa.me/'+n,'_blank','noopener');toast('Bill picture saved. Attach it in WhatsApp.')}
+catch(e){if(!e||e.name!=='AbortError')toast('Could not make the bill picture. Use Print instead.')}finally{host.remove()}}
 function modal(h){$('#modal').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML='';pend=null}
 /* ---------- Bills ---------- */
@@ -274,9 +309,9 @@ ${top.map(([n,o],i)=>`<div class="line" style="display:block"><div class="ri">${
 ${rows.length>5?`<button class="btn ghost" data-a="repall">${rep.all?'Show less':'Show all '+rows.length}</button>`:''}</section>
 ${rep.all?`${Object.keys(dy).length>1?`<section class="card"><h2 class="heading-6">Day wise sales</h2>${Object.entries(dy).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,d])=>`<div class="line"><span class="title-3">${new Date(k+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'})}</span><span class="body-6 mu">${d.n} bills</span><span class="body-4">${money(d.r)}</span></div>`).join('')}</section>`:''}<div class="btns"><button class="btn" data-a="csv">Download CSV</button></div>`:''}`}
 /* ---------- Setup ---------- */
-function setView(){return`<div class="grid" style="grid-template-columns:1fr"><section class="card"><h2 class="heading-6">Add varieties</h2><p class="body-6 mu">Type one variety per line to add many at once. Packs are comma separated as name:kg. Leave the kg out for a box or any pack you do not weigh.</p>
-<div><label for="nn">Variety names</label><textarea id="nn" class="in" placeholder="Ajwa&#10;Medjool"></textarea></div><div><label for="np">Packs for these varieties</label><input id="np" class="in" value="${esc(DP)}"></div><p class="err" id="ne"></p><div class="btns"><button class="btn pri" data-a="addi">Add varieties</button><button class="btn ghost" data-a="resend">Send all varieties to cloud again</button></div></section>
-<section class="card"><h2 class="heading-6">All varieties (${db.items.length})</h2>${db.items.length?[...db.items].sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)">${phHTML(i)}<input class="in" data-f="name" data-id="${i.id}" value="${esc(i.name)}" aria-label="Name"><input class="in" data-f="packs" data-id="${i.id}" value="${esc(packStr(i.packs))}" aria-label="Packs" style="flex-grow:2"><button class="btn sm dg" style="flex:0 0 auto" data-a="deli" data-id="${i.id}">${pend===i.id?'Confirm':'Delete'}</button></div>`).join(''):'<div class="empty">No varieties yet. Add your first above.</div>'}</section>
+function setView(){return`<div class="grid" style="grid-template-columns:1fr"><section class="card"><h2 class="heading-6">Add varieties</h2><p class="body-6 mu">Type one variety per line to add many at once. If they share the same carton, fill the carton details too. You can change each variety later.</p>
+<div><label for="nn">Variety names</label><textarea id="nn" class="in" placeholder="Ajwa&#10;Medjool"></textarea></div><div class="row"><div><label for="npc">Pieces in one carton</label><input id="npc" class="in" inputmode="numeric"></div><div><label for="ngm">Weight of one piece (g)</label><input id="ngm" class="in" inputmode="decimal"></div></div><div><label for="np">Extra retail packs (optional)</label><input id="np" class="in" value="${esc(DP)}"></div><p class="err" id="ne"></p><div class="btns"><button class="btn pri" data-a="addi">Add varieties</button><button class="btn ghost" data-a="resend">Send all varieties to cloud again</button></div></section>
+<section class="card"><h2 class="heading-6">All varieties (${db.items.length})</h2>${db.items.length?[...db.items].sort((a,b)=>a.name.localeCompare(b.name)).map(i=>`<div class="vr"><div class="row">${phHTML(i)}<input class="in" data-f="name" data-id="${i.id}" value="${esc(i.name)}" aria-label="Name"><button class="btn sm dg" style="flex:0 0 auto" data-a="deli" data-id="${i.id}">${pend===i.id?'Confirm':'Delete'}</button></div><div class="row"><div><label>Pieces in one carton</label><input class="in" inputmode="numeric" data-f="pcs" data-id="${i.id}" value="${i.ctn&&i.ctn.pcs||''}"></div><div><label>Weight of one piece (g)</label><input class="in" inputmode="decimal" data-f="gm" data-id="${i.id}" value="${i.ctn&&i.ctn.g||''}"></div></div><p class="body-6 mu">${i.ctn&&i.ctn.pcs>0&&i.ctn.g>0?'One carton = '+qf(i.ctn.pcs*i.ctn.g/1000)+' kg':'Carton weight not set yet'}</p><div><label>Extra retail packs (optional)</label><input class="in" data-f="packs" data-id="${i.id}" value="${esc(packStr(i.packs))}" aria-label="Packs"></div></div>`).join(''):'<div class="empty">No varieties yet. Add your first above.</div>'}</section>
 <section class="card"><h2 class="heading-6">Shop details on the bill</h2><div class="row"><div><label for="sa">Address</label><input id="sa" class="in" data-s="addr" value="${esc(db.shop.addr)}"></div><div><label for="sph">Phone</label><input id="sph" class="in" data-s="phone" value="${esc(db.shop.phone)}"></div></div><div><label for="sn">Message at the bottom of the bill</label><input id="sn" class="in" data-s="note" value="${esc(db.shop.note)}"></div></section>
 </div>`}
 /* ---------- Cloud sync and login ---------- */
@@ -292,16 +327,16 @@ if(!d||d.u!==me.id)d={u:me.id,k:Math.random().toString(36).slice(2,4).toUpperCas
 return me.code+'/'+d.k+'/'+String(d.n).padStart(4,'0')}
 async function pullT(tb,from,fn){let cur=from||'1970-01-01T00:00:00Z';for(;;){const r=await sb.from(tb).select('*').gt('updated_at',cur).order('updated_at').limit(500);if(r.error)throw r.error;r.data.forEach(fn);if(r.data.length)cur=r.data[r.data.length-1].updated_at;if(r.data.length<500)return cur}}
 async function pull(){const lp=JSON.parse(localStorage.getItem(LPK)||'{}');
-lp.items=await pullT('items',lp.items,x=>{const i=db.items.findIndex(y=>y.id===x.id);if(x.deleted){if(i>=0)db.items.splice(i,1)}else{const o={id:x.id,name:x.name,packs:x.packs||[],photo:x.photo||''};if(i>=0)db.items[i]=o;else db.items.push(o)}});
-lp.bills=await pullT('bills',lp.bills,x=>{const i=db.bills.findIndex(y=>y.id===x.id);if(x.deleted){if(i>=0)db.bills.splice(i,1)}else if(i<0)db.bills.push({id:x.id,no:x.no,ts:+new Date(x.ts),cust:x.cust||'',phone:x.phone||'',lines:x.lines||[],total:+x.total})});
+lp.items=await pullT('items',lp.items,x=>{const i=db.items.findIndex(y=>y.id===x.id);if(x.deleted){if(i>=0)db.items.splice(i,1)}else{const o={id:x.id,name:x.name,packs:x.packs||[],photo:x.photo||'',ctn:x.ctn||null};if(i>=0)db.items[i]=o;else db.items.push(o)}});
+lp.bills=await pullT('bills',lp.bills,x=>{const i=db.bills.findIndex(y=>y.id===x.id);if(x.deleted){if(i>=0)db.bills.splice(i,1)}else if(i<0)db.bills.push({id:x.id,no:x.no,ts:+new Date(x.ts),cust:x.cust||'',phone:x.phone||'',lines:x.lines||[],lab:+x.lab||0,total:+x.total})});
 const s=await sb.from('shop').select('addr,phone,note').eq('id',1).maybeSingle();if(s.data)db.shop={addr:s.data.addr||'',phone:s.data.phone||'',note:s.data.note||''};
 db.bills.sort((a,b)=>b.ts-a.ts);localStorage.setItem(LPK,JSON.stringify(lp));persist();
 if(!$('#modal').classList.contains('on')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}
 async function sync(){if(busy||!sb||!me||!navigator.onLine)return;busy=true;
 try{while(out.length){const o=out[0];let r;
-if(o.t==='bill'){const b=o.d;r=await sb.from('bills').insert({id:b.id,no:b.no,ts:new Date(b.ts).toISOString(),cust:b.cust,phone:b.phone,lines:b.lines,total:b.total})}
+if(o.t==='bill'){const b=o.d;r=await sb.from('bills').insert({id:b.id,no:b.no,ts:new Date(b.ts).toISOString(),cust:b.cust,phone:b.phone,lines:b.lines,total:b.total,...(b.lab?{lab:b.lab}:{})})}
 else if(o.t==='billdel')r=await sb.from('bills').update({deleted:true}).eq('id',o.d);
-else if(o.t==='item')r=await sb.from('items').upsert({id:o.d.id,name:o.d.name,packs:o.d.packs,photo:o.d.photo||null,deleted:false});
+else if(o.t==='item')r=await sb.from('items').upsert({id:o.d.id,name:o.d.name,packs:o.d.packs,photo:o.d.photo||null,ctn:o.d.ctn||null,deleted:false});
 else if(o.t==='itemdel')r=await sb.from('items').update({deleted:true}).eq('id',o.d);
 else r=await sb.from('shop').upsert({id:1,...o.d});
 const e=r&&r.error;if(e&&e.code!=='23505'){if(!e.code||/^PGRST3/.test(e.code))throw e;console.warn('Sync server note:', e);fail(o,e);toast('One change was rejected by the server. Tell the owner.')}
@@ -372,20 +407,21 @@ const k=document.createElement('a');k.href=u;k.download='al-marina-sales-'+f+'-t
 else if(a==='rmode'){rep.m=d.m;render()}
 else if(a==='rs'){rep.sort=d.s;render()}
 else if(a==='deli'){if(pend===d.id){db.items=db.items.filter(i=>i.id!==d.id);push('itemdel',d.id);pend=null;render()}else{pend=d.id;el.textContent='Confirm'}}
-else if(a==='addi'){const names=$('#nn').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean),pk=parsePacks($('#np').value);
+else if(a==='addi'){const names=$('#nn').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean),pk=parsePacks($('#np').value),pc=+$('#npc').value||0,gm=+$('#ngm').value||0,cc=pc>0&&gm>0?{pcs:pc,g:gm}:null;
 if(!names.length){$('#ne').textContent='Type at least one variety name.';return}
-const have=new Set(db.items.map(i=>i.name.toLowerCase()));let n=0;names.forEach(x=>{if(!have.has(x.toLowerCase())){have.add(x.toLowerCase());const o={id:uid(),name:x,packs:pk};db.items.push(o);push('item',o);n++}});
+const have=new Set(db.items.map(i=>i.name.toLowerCase()));let n=0;names.forEach(x=>{if(!have.has(x.toLowerCase())){have.add(x.toLowerCase());const o={id:uid(),name:x,packs:pk,ctn:cc};db.items.push(o);push('item',o);n++}});
 persist();render();toast(n+' added'+(n<names.length?', '+(names.length-n)+' already existed':''))}
 });
 document.addEventListener('input',e=>{const t=e.target;
-if(t.id==='q'){q=t.value;chips()}else if(t.id==='cn')cust.n=t.value;else if(t.id==='cp')cust.p=t.value;
+if(t.id==='q'){q=t.value;chips()}else if(t.id==='cn')cust.n=t.value;else if(t.id==='cp')cust.p=t.value;else if(t.id==='lb'){lab=t.value;paint()}
 else if(t.dataset.k){const l=cart[+t.dataset.i];if(l){l[t.dataset.k]=t.value;paint()}}
 else if(t.id==='bs'){bq=t.value;const p=t.selectionStart;render();const n=$('#bs');n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.k==='p'){const l=cart[+t.dataset.i],it=db.items.find(x=>x.id===l.i),p=it&&it.packs[+t.value];if(p){l.p=p.l;l.kg=p.kg}paint()}
+if(t.dataset.k==='p'){const l=cart[+t.dataset.i],it=db.items.find(x=>x.id===l.i),p=it&&packsOf(it)[+t.value];if(p){l.p=p.l;l.kg=p.kg;if(p.m){l.m=p.m;l.d=p.d}else{delete l.m;delete l.d}}sheet()}
 else if(t.id==='bd'){bd=t.value||dkey(Date.now());render()}
 else if(t.id==='rf'){rep.from=t.value;render()}else if(t.id==='rt'){rep.to=t.value;render()}
 else if(t.dataset.ph){const f=t.files&&t.files[0];if(f)shrink(f,u=>{const i=db.items.find(x=>x.id===t.dataset.ph);if(i){i.photo=u;push('item',i);const y=scrollY;render();scrollTo(0,y);toast('Photo saved')}})}
+else if(t.dataset.f==='pcs'||t.dataset.f==='gm'){const i=db.items.find(x=>x.id===t.dataset.id);if(!i)return;const c=i.ctn||{pcs:0,g:0};if(t.dataset.f==='pcs')c.pcs=+t.value||0;else c.g=+t.value||0;i.ctn=c.pcs>0||c.g>0?c:null;push('item',i);const y=scrollY;render();scrollTo(0,y)}
 else if(t.dataset.f){const i=db.items.find(x=>x.id===t.dataset.id);if(!i)return;if(t.dataset.f==='name'){if(t.value.trim())i.name=t.value.trim();else t.value=i.name}else{const p=parsePacks(t.value);i.packs=p.length?p:parsePacks(DP);t.value=packStr(i.packs)}push('item',i);toast('Saved')}
 else if(t.dataset.s&&t.closest('#main')){db.shop[t.dataset.s]=t.value;push('shop',{...db.shop})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeModal();if(e.key==='Enter'&&(e.target.id==='le'||e.target.id==='lp'))doLogin()});

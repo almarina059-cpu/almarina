@@ -31,3 +31,9 @@ Log in as the owner, open Setup, and press "Send all varieties to cloud again". 
 
 ## Version 3 (phone first): run add_photos.sql first
 Run `add_photos.sql` once in the SQL Editor, then upload the folder. Owner: Setup, tap "Add photo" next to each variety (camera or gallery works).
+
+## Version 4 (wholesale estimate)
+Run `add_carton.sql` once in the SQL Editor first (adds carton details and labour columns). Owner: Setup, fill "Pieces in one carton" and "Weight of one piece (g)" for each variety. On the bill, tap a date, set boxes and the rate per kg, add labour if any. WhatsApp sends the estimate as a picture through the phone's share sheet.
+
+## Version 5: labour per box
+On the bill, type "Labour per box" (changes with every sale). Labour = boxes x that rate, added to the total. No new SQL needed if add_carton.sql was already run.

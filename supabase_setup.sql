@@ -17,9 +17,14 @@ create sequence if not exists public.staff_seq;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, code)
-  values (new.id, 'S' || lpad(nextval('public.staff_seq')::text, 2, '0'))
-  on conflict (id) do nothing;
+  insert into public.profiles (id, role, code)
+  values (
+    new.id,
+    case when lower(coalesce(new.email, '')) = 'arorahardik2005@gmail.com' then 'owner' else 'staff' end,
+    case when lower(coalesce(new.email, '')) = 'arorahardik2005@gmail.com' then 'OW' else 'S' || lpad(nextval('public.staff_seq')::text, 2, '0') end
+  )
+  on conflict (id) do update set
+    role = case when lower(coalesce(new.email, '')) = 'arorahardik2005@gmail.com' then 'owner' else public.profiles.role end;
   return new;
 end $$;
 
@@ -131,5 +136,5 @@ grant execute on function public.is_owner() to authenticated;
 
 alter table public.items add column if not exists photo text;
 
--- OWNER: after creating the owner's login in Authentication, replace OWNER-EMAIL-HERE with that email and run this once:
--- update public.profiles set role = 'owner', code = 'OW' where id = (select id from auth.users where email = 'OWNER-EMAIL-HERE');
+alter table public.items add column if not exists ctn jsonb;
+alter table public.bills add column if not exists lab numeric not null default 0;
